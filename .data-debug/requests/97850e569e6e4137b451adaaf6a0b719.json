@@ -1,0 +1,34 @@
+{
+  "request": {
+    "id": "97850e56-9e6e-4137-b451-adaaf6a0b719",
+    "tenantName": "demo1",
+    "info": {
+      "resModel": "EmrEncounter",
+      "resId": "aba121d4-3e40-41d7-a87c-b508002e2e0a",
+      "entityName": "Phi\u1EBFu kh\u00E1m",
+      "modelName": "Pk_01111",
+      "serviceName": "D\u1ECBch v\u1EE5 1, 2",
+      "partnerId": "1ffb01fc-10bd-4f50-b352-b316002cf0ee",
+      "partnerName": "Nguy\u1EC5n V\u0103n T\u00FA"
+    },
+    "createdAtUtc": "2026-11-26T04:08:52.4950724Z",
+    "status": "done",
+    "files": [
+      {
+        "id": "43438e4e-cced-49f6-824b-e3b53d89ced8",
+        "fileName": "1.3.6.1.4.1.5962.1.1.4.1.1.20040826185059.5457.dcm",
+        "filePath": "/home/duynguyen/Dev/DicomAgentPlugin/.data-debug/storage/2026-11-26/1.3.6.1.4.1.5962.1.2.4.20040826185059.5457/1.3.6.1.4.1.5962.1.3.4.1.20040826185059.5457/1.3.6.1.4.1.5962.1.1.4.1.1.20040826185059.5457.dcm",
+        "fileSize": 9836,
+        "patientId": "4MR1",
+        "patientName": "CompressedSamples^MR1",
+        "studyInstanceUid": "1.3.6.1.4.1.5962.1.2.4.20040826185059.5457",
+        "sopInstanceUid": "1.3.6.1.4.1.5962.1.1.4.1.1.20040826185059.5457",
+        "receivedAtUtc": "2026-11-26T04:09:39.1658081Z"
+      }
+    ],
+    "lastError": null,
+    "completedAtUtc": "2026-11-26T04:09:44.6437178Z"
+  },
+  "protectedAuthorization": "rGUtVL6PFQbpc2QlY3jrjiO0M8ukEBBwbobQTtGA/FSd6gxpqkdVzZn1B/xwpn/CrH9\u002Bj1tfPjBzaDG6aTCm3Ap7KoyDs5XYuBKdRSiNNnOcBlZZSgRqJwBEy1KxQA6m5PQjHUGgVhOcqzbgVr9xNVvHYa\u002BCMc/YHlToQKg72rVMBv7rwjY5tgJhhw\u002Bv5eXjfeMvUFp8F1zuemWJyZr3tY8iHI9LO26M\u002B6ZMe4fVJkolgfLgXH/FtyfZ7wlHfC\u002BSn2Nv3dX8PpBssUElbNgHnBcZqNpIOdj/Bem1g/CDLq1xhl7Gj4OmJ75mdmalcVAwRojxlsodwbOkumu5kvdUHmJvCYAZGN6PJAkADpL6THhtFqrMbco4JPUCZHo\u002B9g6H\u002BQMcLSo2FUt\u002BcGfUkdTKhKrF13kUr7I50A/NA1quEyvmdYg\u002B/qP8/BGh\u002BLeJF5tA/KFuR33fPk4M\u002BKr7nkIKDs4s0LqkHF2eGu3GLJxANtT86JMPNZH5WGjWk8cbSu2H5LGHmiLAka61uElYT4GVenpU/j90ovX1rrkr5\u002BUAgQjVKFDVD/gRFEfRcAO2MYf6rMPjUy6VKASTnMWUcLb\u002BlmU\u002BMAk7ORpF2n8/0aPhwqNbHYpidg/optZjTWI=",
+  "serverUrl": "https://localhost:44377/"
+}

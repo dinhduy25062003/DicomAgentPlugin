@@ -101,6 +101,7 @@ bash deploy/linux/build-deb.sh "$version"
 
 python3 - "$version" <<'PY'
 import hashlib
+import os
 import subprocess
 import sys
 import tempfile
@@ -138,6 +139,14 @@ with tempfile.TemporaryDirectory(prefix='dicom-release-') as temporary:
             sys.exit(f'Invalid Debian checksum: {name}')
     if f'Version: {version}\n' not in (linux / 'DEBIAN/control').read_text():
         sys.exit('Debian package version does not match the release.')
+    runtime = windows / '$PLUGINSDIR/VC_redist.x64.exe'
+    if not runtime.is_file() or digest(runtime) != 'cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b':
+        sys.exit('Missing or invalid Visual C++ runtime in Windows Setup.')
+    environment = os.environ.copy()
+    environment['DICOM_AGENT_TEST_HOST'] = str(linux / 'opt/dicom-agent/host/DicomAgent.Host')
+    subprocess.run(['dotnet', 'test', 'tests/DicomAgent.IntegrationTests', '-c', 'Release', '--no-build',
+                    '--filter', 'FullyQualifiedName~HostProcessTests.HostCompressesImportedDicomBeforeUploadingToSaas'],
+                   env=environment, check=True)
 
 manifest = installers / 'SHA256SUMS'
 lines = manifest.read_text().splitlines() if manifest.exists() else []

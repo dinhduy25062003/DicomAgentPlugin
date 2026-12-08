@@ -8,6 +8,7 @@ using DicomAgent.Infrastructure.Dicom;
 using DicomAgent.Infrastructure.Persistence;
 using DicomAgent.Infrastructure.Storage;
 using FellowOakDicom;
+using FellowOakDicom.Imaging.NativeCodec;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -41,7 +42,7 @@ public static class DependencyInjection
         {
             o.LogDataPDUs = false; o.LogDimseDatasets = false; o.UseRemoteAEForLogName = false;
             o.RequestTimeout = TimeSpan.FromSeconds(30); o.MaxPDULength = 16384;
-        });
+        }).AddTranscoderManager<NativeTranscoderManager>();
         var connection = new SqliteConnectionStringBuilder { DataSource = Path.Combine(AgentPaths.DataDirectory, "history.db"), DefaultTimeout = 10 }.ToString();
         services.AddDbContextFactory<AgentDbContext>(o => o.UseSqlite(connection));
         services.AddSingleton<IInstanceRepository, InstanceRepository>();

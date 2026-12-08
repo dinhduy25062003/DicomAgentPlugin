@@ -61,6 +61,13 @@ public sealed class DesktopTests
             var stopCapture = window.GetLogicalDescendants().OfType<Button>()
                 .Single(button => button.Content as string == "Dừng nhận cho ca");
             Assert.False(stopCapture.IsEnabled);
+            var chooseFiles = window.GetLogicalDescendants().OfType<Button>()
+                .Single(button => button.Content as string == "Chọn file");
+            Assert.True(chooseFiles.IsEnabled);
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBlock>(),
+                text => text.Text?.Contains("file/thư mục", StringComparison.Ordinal) == true);
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Button>(),
+                button => button.Content as string == "Chọn thư mục…");
 
             var statusFilter = window.GetLogicalDescendants().OfType<ComboBox>()
                 .Single(combo => combo.Items.Count == 5);
@@ -83,6 +90,7 @@ public sealed class DesktopTests
                     Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == label && text.IsEffectivelyVisible);
                 }
                 Assert.Equal(code, vm.CurrentRequest!.Status);
+                Assert.Equal(code == "new", chooseFiles.IsEnabled);
             }
             vm.Requests.Clear();
             vm.Requests.Add(request);

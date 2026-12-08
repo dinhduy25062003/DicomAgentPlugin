@@ -1,0 +1,22 @@
+{
+  "request": {
+    "id": "3edf15c0-7eca-4a4f-a7de-555295feec44",
+    "tenantName": "demo1",
+    "info": {
+      "resModel": "EmrEncounter",
+      "resId": "aba121d4-3e40-41d7-a87c-b508002e2e0a",
+      "entityName": "Phi\u1EBFu kh\u00E1m",
+      "modelName": "Pk_01111",
+      "serviceName": "D\u1ECBch v\u1EE5 1, 2",
+      "partnerId": "1ffb01fc-10bd-4f50-b352-b316002cf0ee",
+      "partnerName": "Nguy\u1EC5n V\u0103n T\u00FA"
+    },
+    "createdAtUtc": "2026-11-26T06:42:09.2804772Z",
+    "status": "new",
+    "files": [],
+    "lastError": null,
+    "completedAtUtc": null
+  },
+  "protectedAuthorization": "4T24pjDxVEZ1yInNiBKrDHqz5G\u002BSXTQHl4bDR8RrKzXpriDrUisPFCxnY9flkeQzRu\u002BVH3xQGkoyM\u002BTa1\u002BJUATOZn1Z52P2VpLDNbXCQMy/Vd0LI8jTSL98c0Wt9otAB/vWWkr\u002BEBpvx7Kmx3hmiPGnXkWHm3XJ3BQpes7aOHT7RUZt33BZa6s7uZvORNnupgc/73l58bsrAYQ7KX5atTDt77788AxbcoldBrOOcEwn2msas18JgfHdJ8Wubaw1YJHsWXpTbfArjvwb9jGVQq6kBu6EOMv//pFiwFxWKCwAS5WcXjh9LCpJgSCPMJ3wekbz\u002BsyyfTkJgtg0cpj6iFd9jiMsIVCm\u002BJ6RDD9kO9FqVgV99THjVk/UGV4KfgJoWuBeNkf3AwJetPb5vWQ1qKjWIzvrfjOQvK1fWl6/X8\u002BI/kr6BYfkNyOdVdDzCLBKFvhAmTOFcQuvmBz336gDy7Wdg57kUS8ae7qpSC0pkhGWj4lPDyojozpZW8PEhs/BX\u002BX7AWOtjMrZtRFy9YHaYCWhEfTZ8cfi3Bh538Zk6/x6zjoTpaSRQudrBq7sK6E3LlqljT90rRDk1C2bS3lP5IeeqhMEFjxVVtt61bUj/L/trLPFe/43vSsfTXfI=",
+  "serverUrl": "https://localhost:44377/"
+}

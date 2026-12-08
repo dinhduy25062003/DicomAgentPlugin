@@ -1,10 +1,10 @@
-# Luồng web cùng máy → app local → SaaS (0.0.1)
+# Luồng web cùng máy → app local → SaaS (0.0.5)
 
 Tài liệu này mô tả runtime hiện tại và thay thế đề xuất đăng nhập/SignalR trong `THIET-KE-TICH-HOP-TENANT.md`. Không cần đăng nhập riêng trong app. Browser trên **cùng máy** gọi API loopback khi dịch vụ Host đang chạy; backend SaaS không gọi localhost. App chỉ nhận ảnh từ máy chụp, không điều khiển việc phát tia/chụp.
 
 ## Sử dụng
 
-1. Cài bản 0.0.1, mở Desktop. Dịch vụ `DicomAgent` (Windows) / `dicom-agent.service` (Linux) tự chạy sau cài đặt và khởi động máy; API mặc định `http://127.0.0.1:17890`. Đóng Desktop xuống tray hoặc thoát Desktop không dừng Host/API.
+1. Cài bản 0.0.5, mở Desktop. Dịch vụ `DicomAgent` (Windows) / `dicom-agent.service` (Linux) tự chạy sau cài đặt và khởi động máy; API mặc định `http://127.0.0.1:17890`. Đóng Desktop xuống tray hoặc thoát Desktop không dừng Host/API.
 2. Vào **Cấu hình kết nối**: đặt AE Title, IP listen của máy Agent, port DICOM, IP/Calling AE của máy chụp, thư mục lưu ảnh. Bấm **Lưu cấu hình** rồi xác thực quản trị nếu được yêu cầu; app tự cấp quyền thư mục, restart service và kết nối lại. Không cần chạy lệnh. Trên console máy chụp, đặt đích là IP LAN của Agent + port DICOM + AE Title. IP listen không phải IP của máy chụp.
 3. Web gửi request. Request hợp lệ đầu tiên sẽ gắn installation vào một `TenantName` cố định (một nha khoa/chi nhánh); app không hỏi lại tenant. Request khác tenant bị HTTP 409, kể cả đã xóa hết request hoặc restart app. Tenant đang gắn hiển thị trên UI. Không cung cấp nút đổi tenant để tránh chuyển nhầm dữ liệu.
 4. **Quản lý request**: tìm theo tên đối tượng, model, khách, mã khách, dịch vụ, resId; lọc trạng thái; bấm tên để xem detail; **Thực hiện** để mở màn hình dịch vụ và bật nhận ảnh. **Xóa request** cần xác nhận và chỉ xóa dữ liệu request; file DICOM gốc vẫn nằm trong kho local.
@@ -107,6 +107,28 @@ Lỗi xác thực/đầu vào giữ ảnh tại local, hiển thị lỗi; lỗi
 
 Bốn trạng thái request: `new` (Mới), `uploading` (Đang gửi ảnh), `done` (Hoàn tất), `error` (Lỗi). Request cũ lưu `review` được đọc thành `error`, file JSON không bị ghi lại cho tới lần lưu kế tiếp.
 
+## Chọn ảnh thủ công trên Desktop
+
+Từ 0.0.3, màn hình **Thực hiện dịch vụ** dùng một nút **Chọn file**. Trong hộp thoại, giữ Ctrl để chọn nhiều file riêng lẻ hoặc Shift để chọn một dải file, sau đó bấm Mở. Các file được import lần lượt vào ca đang xem; nút chỉ bật khi ca còn `new` và không có thao tác đang xử lý.
+
+## Nén DICOM trước upload
+
+Từ 0.0.2, khi bấm Done, Infrastructure chuẩn bị toàn bộ file trước khi gửi một POST multipart. Ảnh được chuyển sang **JPEG 2000 Image Compression (Lossless Only)**, Transfer Syntax UID `1.2.840.10008.1.2.4.90`, với phép biến đổi reversible, không lượng tử hóa và không đổi không gian màu. Vẫn gửi DICOM Part 10 (`application/dicom`), giữ SOP/Study/Series UID và metadata; tên file upload tuân theo quy tắc bên dưới; không xuất `.jpg`, `.jp2` hoặc `.png` riêng. Server/viewer cần đọc được Transfer Syntax này.
+
+Mỗi frame được giải nén và đối chiếu byte pixel với đầu vào trước khi gửi. Chỉ dùng bản nén nếu mọi frame khớp và tổng kích thước file nhỏ hơn file gốc. File đã có JPEG 2000 Lossless, DICOM không có Pixel Data, ảnh có chiều rộng hoặc cao dưới 32 pixel, ảnh không giảm dung lượng hoặc kết quả đối chiếu không khớp được gửi nguyên bản. Codec 5.16.7 có sai lệch ở một số ảnh signed 12-bit; kiểm tra đối chiếu sẽ giữ file gốc trong trường hợp này. Không chuyển ảnh signed thành unsigned để né kiểm tra.
+
+Bản nén nằm trong file tạm riêng, được đóng/xóa khi upload kết thúc hoặc gặp lỗi. File gốc, `FilePath`, `FileSize` và dữ liệu request trên máy không thay đổi. Log chỉ ghi số byte trước/sau, không ghi token hoặc thông tin bệnh nhân. Nếu đọc/nén file lỗi hoặc bị hủy trong bước chuẩn bị, chưa có HTTP upload nào được gửi; ca về `new` theo cơ chế hiện tại. Khi POST đã bắt đầu, quy tắc `error` và xác nhận trước khi gửi lại giữ nguyên. Timeout HTTP năm phút bắt đầu sau bước chuẩn bị.
+
+Native codec `fo-dicom.Codecs` 5.16.7 được đóng kèm Host. Windows Setup mang sẵn Visual C++ v14 x64 Redistributable để cài offline trước Host, xác minh SHA-256 khi build. Linux dùng các dependency libc/libstdc++ đã khai báo trong `.deb`. Tham khảo [hướng dẫn codec chính thức](https://github.com/Efferent-Health/fo-dicom.Codecs).
+
+## Tên file upload
+
+Từ 0.0.5, các part `Attachments.Files` được gửi với tên **`TênFileBase_GuidID.dcm`** sau bước chuẩn bị/nén. Ví dụ `CT_small.dcm` → `CT_small_8d21e84c-d668-4e29-996c-36cc9676bb84.dcm`. Quy tắc áp dụng thống nhất cả khi bản nén được dùng và khi phải gửi nguyên bản. Phần base bỏ phần mở rộng cuối của tên file; tên nhiều dấu chấm và tiếng Việt được giữ. `GuidID` dùng `CaptureFile.Id` có sẵn, dạng GUID với dấu gạch nối, không sinh lại mỗi lần upload, không thay SOPInstanceUID.
+
+Desktop gửi tên gốc qua `Content-Disposition: attachment; filename*=...` khi import file qua HTTP management. Header này là tùy chọn; client cũ không gửi vẫn import như trước. Host chỉ lấy tên cuối cùng, không sử dụng đường dẫn của client để lưu file. Tên gốc được giữ trong trường `CaptureFile.FileName` hiện có, không thêm field JSON hoặc backfill dữ liệu.
+
+File vật lý trong storage vẫn là `<SOPInstanceUID>.dcm`, giữ cơ chế duplicate/xung đột hiện tại. Ảnh C-STORE hoặc ca cũ chỉ lưu tên UID dùng UID làm base vì không có tên nguồn để khôi phục. Hai ảnh cùng tên gốc có GUID khác nhau nên tên upload khác nhau; restart và gửi lại có xác nhận giữ nguyên tên cho cùng ảnh. Không đổi tên file nguồn hoặc file đã lưu.
+
 ## Dữ liệu, cấu hình, phát triển
 
 - Request: `%ProgramData%\DicomAgent\requests\<id>.json` hoặc `/var/lib/dicom-agent/requests/<id>.json`. Ghi file tạm, flush, atomic rename; tồn tại sau restart. Chọn ca active không tự khôi phục sau restart để tránh nhận nhầm khách.
@@ -170,7 +192,7 @@ Controller giữ nguyên endpoint/header/body/status và CORS; JSON, tenant-bind
 
 ## Cài đặt và tự khởi động từ 0.2.2
 
-Linux: `sudo apt install ./dicom-agent_0.0.1_amd64.deb`, sau đó mở DICOM Desktop Agent từ menu. Gói có dependency `acl`, tự thêm tài khoản gọi sudo vào nhóm operator và cấp quyền UID trực tiếp, nên không cần usermod hay đăng xuất. Host ghi desktop-connection.json chứa port HTTP và khóa local; ACL readonly cho operator được kế thừa từ thư mục data. Không đổi quyền other sang đọc/ghi toàn cục, không mở quyền thư mục request/token riêng tư. Khi cài bằng root không qua sudo/polkit, quản trị có thể chỉ định DICOM_AGENT_OPERATOR_USER.
+Linux: `sudo apt install ./dicom-agent_0.0.5_amd64.deb`, sau đó mở DICOM Desktop Agent từ menu. Gói có dependency `acl`, tự thêm tài khoản gọi sudo vào nhóm operator và cấp quyền UID trực tiếp, nên không cần usermod hay đăng xuất. Host ghi desktop-connection.json chứa port HTTP và khóa local; ACL readonly cho operator được kế thừa từ thư mục data. Không đổi quyền other sang đọc/ghi toàn cục, không mở quyền thư mục request/token riêng tư. Khi cài bằng root không qua sudo/polkit, quản trị có thể chỉ định DICOM_AGENT_OPERATOR_USER.
 
 Windows: chạy Setup 0.2.5, chọn đúng tài khoản vận hành. Bộ cài cấp SID trực tiếp trên data, cài/bật service Automatic và đợi Running. Mở UI ngay, không cần làm mới group token bằng logout.
 

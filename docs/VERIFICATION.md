@@ -1,5 +1,35 @@
 # Báo cáo triển khai và kiểm chứng
 
+## Tên file upload theo tên gốc và GUID 0.0.5 — 26/11/2026
+
+- Tên multipart `Attachments.Files` đổi theo yêu cầu thành `TênFileBase_GuidID.dcm`. Base bỏ phần mở rộng cuối, giữ tiếng Việt/nhiều dấu chấm; GUID dùng ID ảnh có sẵn trong ca nên không đổi qua reload hoặc lần gửi lại được xác nhận. Hai ảnh trùng tên gốc có tên upload khác nhau. Quy tắc thống nhất cả khi dùng bản nén và khi gửi nguyên bản.
+- Desktop gửi tên gốc qua header `Content-Disposition` tùy chọn trên endpoint import HTTP management hiện có. Host chỉ lấy tên cuối đường dẫn và truyền xuống importer, giữ tên trong `CaptureFile.FileName` có sẵn. Client cũ không gửi header vẫn được hỗ trợ. Không thêm field JSON, không sửa/backfill ca cũ.
+- Storage vẫn lưu `<SOPInstanceUID>.dcm`, giữ duplicate/hash/UID và dữ liệu gốc. Ca cũ/ảnh C-STORE không có tên nguồn dùng UID làm base. Endpoint, body/part, Authorization từng ca, trạng thái và quy trình xác nhận gửi lại giữ nguyên; chỉ bổ sung metadata tên gốc và đổi tên part file theo yêu cầu.
+- PASS: restore/build/test tuần tự với SDK 8.0.422; Release 0 warning/0 error, **45 unit + 83 integration = 128 test pass**. Năm test mới kiểm tra import thiếu header, tên tiếng Việt/nhiều dấu chấm, đường dẫn Windows/Linux, reload giữ tên/ID/storage, và hai ảnh trùng tên được gửi với GUID riêng, ổn định qua hai lần gọi adapter.
+- PASS: regression multipart và Host process kiểm tra tên upload theo GUID đồng thời giữ các kiểm tra nén lossless, pixel, UID, file nguồn và lưu trữ. Release chạy lại test bằng Host single-file trích trực tiếp từ `.deb`, nhận được `source_<CaptureFile.Id>.dcm` ở SaaS loopback.
+- PASS: `bash deploy/release.sh` tăng 0.0.4 → 0.0.5, publish mới Windows/Linux, tạo cả Setup.exe và `.deb`, đối chiếu payload/md5sums, kiểm tra runtime Windows đóng kèm và cập nhật `publish/installers/SHA256SUMS` thành công.
+- NOT RUN: cài/nâng cấp Windows/Linux thật và kiểm thử tên file trên SaaS production. Không tự restart các tiến trình người dùng đang debug.
+
+## Một nút chọn nhiều file DICOM 0.0.4 — 26/11/2026
+
+- Màn hình Thực hiện dịch vụ còn một nút **Chọn file**; bỏ nút/handler chọn thư mục ảnh. Hộp thoại giữ `AllowMultiple = true`, lọc DICOM và cho phép chọn nhiều file bằng Ctrl/Shift. Đồng bộ tooltip, tiêu đề hộp thoại và hướng dẫn trạng thái chưa có ảnh.
+- Giữ nguyên luồng import từng file vào ca đang xem, kiểm tra trạng thái ca, HTTP/API, storage, nén và upload. Chức năng chọn thư mục lưu ảnh trong Cấu hình kết nối vẫn giữ nguyên.
+- PASS: release cuối 0.0.4 dùng SDK 8.0.422, restore/build/test tuần tự, 0 warning/0 error, **45 unit + 78 integration = 123 test pass**. Headless test xác minh chỉ có nút Chọn file, không có nút chọn thư mục ảnh/hướng dẫn cũ, và nút bật với ca `new`, khóa với `uploading`/`done`/`error`.
+- PASS: render và xem màn hình thực hiện dịch vụ ở theme sáng/tối tại `/tmp/dicom-multi-select-0.0.4/`; nút và hướng dẫn mới hiển thị đầy đủ. Test render được chạy lại sau sửa các hướng dẫn cũ tìm thấy ở lượt render 0.0.3.
+- PASS: publish mới Windows/Linux, tạo `DicomAgent-0.0.4-win-x64-Setup.exe` và `dicom-agent_0.0.4_amd64.deb`, đối chiếu payload và Debian md5sums, test upload lossless bằng Host trích từ `.deb`, cập nhật và kiểm tra toàn bộ `SHA256SUMS` thành công.
+- NOT RUN: thao tác hộp thoại chọn nhiều file native và cài/nâng cấp thật trên Windows/Linux. Không tự restart ứng dụng/dịch vụ người dùng đang chạy, không thay đổi dữ liệu debug.
+
+## Nén JPEG 2000 Lossless trước upload 0.0.2 — 26/11/2026
+
+- Thêm `DicomUploadCompressor` trong Infrastructure, dùng fo-dicom.Codecs 5.16.7 với Transfer Syntax JPEG 2000 Lossless (`1.2.840.10008.1.2.4.90`), reversible, không đổi không gian màu. Host đăng ký service provider cho fo-dicom để tiến trình thật sử dụng đúng native codec.
+- Chuẩn bị toàn bộ multipart trước khi gửi HTTP. Giải nén đối chiếu byte pixel từng frame, chỉ dùng bản nén nhỏ hơn. Giữ nguyên DICOM gốc, metadata định danh, tên file, request JSON, token từng ca, header/part và quy tắc trạng thái/xác nhận gửi lại. File nén tạm được xóa khi đóng stream.
+- Các trường hợp giữ nguyên bytes: đã JPEG 2000 Lossless, không có Pixel Data, chiều rộng/cao dưới 32, nén lớn hơn hoặc pixel đối chiếu không khớp. Test phát hiện native codec làm lệch một số pixel signed 12-bit; fallback đã được kiểm tra để không gửi ảnh bị thay đổi.
+- PASS: `bash deploy/release.sh` tăng version 0.0.1 → 0.0.2, SDK 8.0.422, restore/build/test tuần tự; build Release 0 warning/0 error, **45 unit + 78 integration = 123 test pass**. Không sửa/bỏ test để chấp nhận pixel sai.
+- Test mới kiểm tra mono/RGB 8/16-bit, signed 16-bit, unsigned 12-bit, nhiều frame, implicit VR, đầu vào RLE Lossless, metadata/UID, file gốc không đổi, fallback signed 12-bit/ảnh nhỏ/nhiễu, xóa file tạm và không gửi HTTP khi chuẩn bị lỗi/hủy. Test upload multipart hiện hữu kiểm tra Transfer Syntax, giảm dung lượng và giữ nguyên tên file/contract.
+- PASS: Windows Setup và Linux `.deb` được publish/build mới từ source 0.0.2; trích xuất đối chiếu payload, Debian md5sums và cập nhật `publish/installers/SHA256SUMS`. Setup đóng kèm Visual C++ v14 x64 Redistributable offline, hash cố định được kiểm tra khi tải và sau khi trích xuất Setup.
+- PASS: release chạy thêm test tiến trình Host lấy trực tiếp từ `.deb` đã trích xuất, qua HTTP localhost tạo ca/import/Done → SaaS loopback; file nhận được là JPEG 2000 Lossless nhỏ hơn, giải nén đúng pixel và file gốc giữ nguyên. Kiểm chứng native codec trong bản Host single-file self-contained, không chỉ trong test runner.
+- NOT RUN: cài/nâng cấp thật trên Windows/Linux, thực thi codec trên Windows, mở ảnh bằng viewer và upload SaaS production. Không tự cài, restart dịch vụ đã cài, commit hoặc push.
+
 ## Bốn trạng thái request 0.0.1 — 25/11/2026
 
 - Đổi bộ trạng thái global của request thành `new` (Mới), `uploading` (Đang gửi ảnh), `done` (Hoàn tất), `error` (Lỗi); `review` thay bằng `error` trong service, bộ lọc danh sách và nhãn Desktop.

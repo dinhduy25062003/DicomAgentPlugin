@@ -51,7 +51,7 @@ public sealed partial class MainViewModel
     public string ActiveCapture => activeRequestId is null ? "Chưa có ca đang nhận ảnh" : "Đang nhận DICOM cho: " + allRequests.FirstOrDefault(x => x.Id == activeRequestId)?.Info.PartnerName;
     public string CaptureNotice => CurrentRequest is null ? "Chọn request ở danh sách để xem chi tiết hoặc thực hiện." :
         activeRequestId == CurrentRequest.Id ? "Đang nhận ảnh cho ca này. Kiểm tra tên khách hàng, tên dịch vụ và đối tượng trước khi bấm Hoàn tất." :
-        "Ca này chưa bật nhận ảnh. Bấm Thực hiện để nhận DICOM, hoặc chọn file/thư mục.";
+        "Ca này chưa bật nhận ảnh. Bấm Thực hiện để nhận DICOM, hoặc bấm Chọn file để thêm một hay nhiều ảnh.";
     private void InitializeCaptures()
     {
         // Keep the empty-state flags correct no matter which code path mutates the lists.

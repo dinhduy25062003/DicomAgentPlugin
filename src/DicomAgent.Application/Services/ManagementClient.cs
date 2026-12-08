@@ -33,6 +33,7 @@ public sealed class ManagementClient
         message.Headers.Add(AccessHeader, connection.Key);
         await using var stream = File.OpenRead(path); message.Content = new StreamContent(stream); message.Content.Headers.ContentLength = stream.Length;
         message.Content.Headers.ContentType = new("application/dicom");
+        message.Content.Headers.ContentDisposition = new("attachment") { FileNameStar = Path.GetFileName(path) };
         using var response = await client.SendAsync(message, timeout.Token); response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<ManagementResponse>(cancellationToken: timeout.Token) ?? throw new InvalidDataException("Empty Host response.");
     }

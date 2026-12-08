@@ -1,5 +1,5 @@
 param(
-    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '0.0.1',
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '0.0.5',
     [string]$MakeNsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
     [switch]$SkipPublish
 )

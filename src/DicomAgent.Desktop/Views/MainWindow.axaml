@@ -261,8 +261,7 @@
             <WrapPanel>
               <Button Classes="primary" Content="Thực hiện / Nhận ảnh" Command="{Binding StartCaptureCommand}" IsEnabled="{Binding IsEditable}" Margin="0,0,8,8" />
               <Button Content="Dừng nhận cho ca" Command="{Binding StopCaptureCommand}" IsEnabled="{Binding CanStopCapture}" Margin="0,0,8,8" />
-              <Button Content="Chọn file DICOM…" Click="ImportDicomFiles" IsEnabled="{Binding IsEditable}" Margin="0,0,8,8" />
-              <Button Content="Chọn thư mục…" Click="ImportDicomFolder" IsEnabled="{Binding IsEditable}" Margin="0,0,8,8" />
+              <Button Content="Chọn file" Click="ImportDicomFiles" IsEnabled="{Binding IsEditable}" ToolTip.Tip="Chọn một hoặc nhiều file DICOM bằng Ctrl/Shift." Margin="0,0,8,8" />
             </WrapPanel>
           </StackPanel>
           <Grid Grid.Row="2" ColumnDefinitions="*,14,340">
@@ -283,7 +282,7 @@
                 </ListBox>
                 <StackPanel Grid.Row="1">
                   <TextBlock Margin="12,8,12,4" Classes="muted" HorizontalAlignment="Center" FontSize="13"
-                             Text="Ca này chưa có ảnh. Bật nhận DICOM hoặc chọn file/thư mục ở trên."
+                             Text="Ca này chưa có ảnh. Bật nhận DICOM hoặc bấm Chọn file để thêm một hay nhiều ảnh."
                              IsVisible="{Binding !HasFiles}" />
                   <Button Content="Bỏ ảnh đã chọn khỏi ca" Command="{Binding RemoveFileCommand}" IsEnabled="{Binding IsEditable}" Margin="12,8,12,10" HorizontalAlignment="Left" />
                 </StackPanel>

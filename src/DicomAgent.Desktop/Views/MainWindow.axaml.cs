@@ -32,22 +32,9 @@ public sealed partial class MainWindow : Window
     }
     private async void ImportDicomFiles(object? sender, RoutedEventArgs e)
     {
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Chọn file DICOM", AllowMultiple = true,
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Chọn file DICOM (có thể chọn nhiều file)", AllowMultiple = true,
             FileTypeFilter = [new FilePickerFileType("DICOM") { Patterns = ["*.dcm", "*.dicom", "*.DCM", "*.DICOM"] }, FilePickerFileTypes.All] });
         if (DataContext is MainViewModel vm) await vm.ImportFilesAsync(files.Select(x => x.Path.LocalPath));
-    }
-    private async void ImportDicomFolder(object? sender, RoutedEventArgs e)
-    {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Chọn thư mục DICOM", AllowMultiple = false });
-        if (folders.Count == 0 || DataContext is not MainViewModel vm) return;
-        try
-        {
-            var files = Directory.EnumerateFiles(folders[0].Path.LocalPath, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint })
-                .Where(x => Path.GetExtension(x).Equals(".dcm", StringComparison.OrdinalIgnoreCase) || Path.GetExtension(x).Equals(".dicom", StringComparison.OrdinalIgnoreCase)).Take(101).ToArray();
-            if (files.Length > 100) { vm.Message = "Thư mục có hơn 100 file DICOM. Chọn một thư mục nhỏ hơn hoặc chọn file cụ thể."; return; }
-            await vm.ImportFilesAsync(files);
-        }
-        catch (Exception ex) { vm.Message = "Không đọc được thư mục: " + ex.Message; }
     }
     private async void ConfirmUploaded(object? sender, RoutedEventArgs e)
     { if (DataContext is MainViewModel vm && await ConfirmAsync("Bạn đã kiểm tra trên SaaS và xác nhận đủ tất cả ảnh của ca này?")) await vm.ResolveReviewAsync(true); }

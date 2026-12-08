@@ -169,6 +169,7 @@ public sealed class CaptureTests
         await using var saas = builder.Build();
         var uploaded = new TaskCompletionSource<IFormCollection>(TaskCreationOptions.RunContinuationsAsynchronously);
         string? authorization = null;
+        byte[][] uploadedBytes = [];
         var count = 0;
         saas.MapPost("/api/IrAttachments", async context =>
         {
@@ -179,6 +180,14 @@ public sealed class CaptureTests
             var form = await context.Request.ReadFormAsync();
             Assert.All(form.Files, x => Assert.Equal("application/dicom", x.ContentType));
             Assert.All(form.Files, x => Assert.True(x.Length > 0));
+            var payloads = new List<byte[]>();
+            foreach (var attachment in form.Files)
+            {
+                using var bytes = new MemoryStream();
+                await attachment.CopyToAsync(bytes);
+                payloads.Add(bytes.ToArray());
+            }
+            uploadedBytes = payloads.ToArray();
             uploaded.SetResult(form); context.Response.StatusCode = 200;
         });
         await saas.StartAsync();
@@ -206,6 +215,8 @@ public sealed class CaptureTests
             Assert.True((await client.ImportAsync(id, import)).Success);
             var request = Assert.Single((await captures.SnapshotAsync(default)).Requests);
             Assert.Equal(2, request.Files.Length);
+            Assert.Equal("selected.DCM", request.Files[1].FileName);
+            Assert.Equal(request.Files[1].SopInstanceUid + ".dcm", Path.GetFileName(request.Files[1].FilePath));
             var stale = await client.SendAsync(new("capture-done", RequestId: id, FileIds: [request.Files[0].Id]));
             Assert.False(stale.Success); Assert.Contains("Images changed", stale.Error);
             var preview = await client.SendAsync(new("capture-preview", RequestId: id, FileId: request.Files[0].Id));
@@ -216,6 +227,19 @@ public sealed class CaptureTests
             Assert.Equal(Token, authorization);
             Assert.Equal(Input.ResId.ToString(), form["ResId"]); Assert.Equal(Input.ResModel, form["ResModel"]); Assert.Equal("demo", form["Attachments.Tenant"]);
             Assert.Equal(2, form.Files.Count); Assert.All(form.Files, x => Assert.Equal("Attachments.Files", x.Name));
+            for (var index = 0; index < uploadedBytes.Length; index++)
+            {
+                using var payload = new MemoryStream(uploadedBytes[index]);
+                var compressed = await FellowOakDicom.DicomFile.OpenAsync(payload);
+                Assert.Equal(index == 0 ? FellowOakDicom.DicomTransferSyntax.ExplicitVRLittleEndian :
+                    FellowOakDicom.DicomTransferSyntax.JPEG2000Lossless, compressed.Dataset.InternalTransferSyntax);
+                Assert.Equal(request.Files[index].SopInstanceUid, compressed.Dataset.GetString(FellowOakDicom.DicomTag.SOPInstanceUID));
+                Assert.Equal($"{Path.GetFileNameWithoutExtension(request.Files[index].FileName)}_{request.Files[index].Id:D}.dcm",
+                    form.Files[index].FileName);
+            }
+            Assert.True(uploadedBytes[1].Length < request.Files[1].FileSize);
+            var storedOriginal = await FellowOakDicom.DicomFile.OpenAsync(request.Files[1].FilePath);
+            Assert.Equal(FellowOakDicom.DicomTransferSyntax.ExplicitVRLittleEndian, storedOriginal.Dataset.InternalTransferSyntax);
             Assert.False((await client.SendAsync(new("capture-done", RequestId: id, FileIds: request.Files.Select(x => x.Id).ToArray()))).Success);
             Assert.Equal(FellowOakDicom.Network.DicomStatus.Success, await fixture.SendAsync(TestFixture.File()));
             Assert.Equal(2, Assert.Single((await captures.SnapshotAsync(default)).Requests).Files.Length);

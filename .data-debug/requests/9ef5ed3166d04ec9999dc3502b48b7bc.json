@@ -1,0 +1,34 @@
+{
+  "request": {
+    "id": "9ef5ed31-66d0-4ec9-999d-c3502b48b7bc",
+    "tenantName": "demo1",
+    "info": {
+      "resModel": "EmrEncounter",
+      "resId": "aba121d4-3e40-41d7-a87c-b508002e2e0a",
+      "entityName": "Phi\u1EBFu kh\u00E1m",
+      "modelName": "Pk_01111",
+      "serviceName": "D\u1ECBch v\u1EE5 1, 2",
+      "partnerId": "1ffb01fc-10bd-4f50-b352-b316002cf0ee",
+      "partnerName": "Nguy\u1EC5n V\u0103n T\u00FA"
+    },
+    "createdAtUtc": "2026-11-26T04:06:44.1387318Z",
+    "status": "done",
+    "files": [
+      {
+        "id": "7392e096-cea4-445e-a64a-cf362d4f100f",
+        "fileName": "1.3.6.1.4.1.5962.1.1.1.1.1.20040119072730.12322.dcm",
+        "filePath": "/home/duynguyen/Dev/DicomAgentPlugin/.data-debug/storage/2026-11-26/1.3.6.1.4.1.5962.1.2.1.20040119072730.12322/1.3.6.1.4.1.5962.1.3.1.1.20040119072730.12322/1.3.6.1.4.1.5962.1.1.1.1.1.20040119072730.12322.dcm",
+        "fileSize": 39236,
+        "patientId": "1CT1",
+        "patientName": "CompressedSamples^CT1",
+        "studyInstanceUid": "1.3.6.1.4.1.5962.1.2.1.20040119072730.12322",
+        "sopInstanceUid": "1.3.6.1.4.1.5962.1.1.1.1.1.20040119072730.12322",
+        "receivedAtUtc": "2026-11-26T04:06:57.8800335Z"
+      }
+    ],
+    "lastError": null,
+    "completedAtUtc": "2026-11-26T04:07:23.4698782Z"
+  },
+  "protectedAuthorization": "xfyAJ1D6mF5bNsaCO4vWJM\u002BP\u002B5ILSeBH\u002BEiv2HnGswAbhyyT6YvhC94ih3MiE8n\u002Bg7LnOHdDAeHdjjU3crsETwsxK5j0bouiJPdofSbm8lyWe3WnZChziauqrMncCUTgA1y/GbgYKqWhaphmC4hS8aWl2UCyjaAXNw\u002BW4WcOdW\u002BPVMgqFrbvweEE\u002B\u002BMVL2XrZe\u002BchEVN1GPBmLKAfVYBld2p6zj6fuip/ApCXSRfUBmEX5BB2wmkaSml5zltWUzfQnYORpzxjkI05/S9anmE1QjYQw9\u002BrWkHMFbD14DgX6Nvfi5j747UzGRdIwcpHQuf/RKoKY2P/N/eHkuK3zIuB2mH7zQg0LVy8IBBcniwZVXUqz664JPP1w1Z89Gr/8CGoW7SEaX8ejAFM7q6RB43jbBtFCyUzU/LftetjcfsbccUEaVPkLey7mXKboYj\u002BA3LpyU5hMDSsvLHEMWH80nVQIPE7EmgNG4r3x\u002BUiS2FOfyBSaJJuYaMQzZg1aieaT/S2fVizHBSVYbeTnoXGRKtk5qf/xux0THPtz/Ii0qxZTcWlFIdrZ7HYEUJYOOfFOQm7XfEC4p1RInt5VRDGc1SeOmryACldUEKHlPb7\u002BDPFOgprlkdpL4/vmPoIts=",
+  "serverUrl": "https://localhost:44377/"
+}

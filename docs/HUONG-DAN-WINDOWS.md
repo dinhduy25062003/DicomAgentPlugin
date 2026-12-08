@@ -7,7 +7,7 @@ Tài liệu dành cho Windows x64, bao gồm Windows chạy trong máy ảo. Age
 
 ## 1. Chuẩn bị
 
-- Gói `DicomAgent-0.0.1-win-x64-Setup.exe` từ `publish/installers` của máy build.
+- Gói `DicomAgent-0.0.5-win-x64-Setup.exe` từ `publish/installers` của máy build.
 - Tài khoản quản trị để cài service; tài khoản Windows của người vận hành để mở ứng dụng.
 - Setup 0.1.1 tự tạo `%SystemDrive%\DicomSimulator` (thường là `C:\DicomSimulator`) và cài đủ SCU. Không cần build/copy SCU riêng.
 - Bản self-contained không cần .NET Runtime trên máy Windows nhận gói. Máy build cần .NET SDK theo `global.json` (hiện tại 8.0.422).
@@ -106,7 +106,7 @@ File nguồn được tạo trong TEMP vì thư mục chứa SCU chỉ cấp quy
 C:\ProgramData\DicomAgent\Storage\YYYY-MM-DD\StudyUID\SeriesUID\SOPUID.dcm
 ```
 
-Ngày thư mục và thời gian lịch sử là UTC. Bản 0.2.2 có preview frame đầu tiên trong màn hình thực hiện ca, và nút Done để upload file gốc; không xuất JPEG/PNG.
+Ngày thư mục và thời gian lịch sử là UTC. Bản 0.2.2 có preview frame đầu tiên trong màn hình thực hiện ca, và nút Done để upload DICOM. Từ 0.0.2, ảnh được nén JPEG 2000 Lossless trước gửi khi giảm được dung lượng và đối chiếu pixel khớp; file gốc vẫn giữ trên máy. Không xuất JPEG/PNG.
 
 Thử gửi lại đúng ảnh vừa tạo:
 

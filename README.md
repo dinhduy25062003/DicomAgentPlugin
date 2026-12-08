@@ -4,7 +4,13 @@ Từ 0.2.2: cài xong mở UI dùng ngay, không cần đăng xuất để nhậ
 
 Gói cài đặt **Windows Setup.exe** và **Ubuntu/Debian .deb**: xem [PACKAGES.md](docs/PACKAGES.md).
 
-Bản **0.0.1** thêm **Lưu và áp dụng tự động**: chọn thư mục ảnh, bấm Lưu cấu hình, xác thực quản trị nếu được yêu cầu; app tự cấp quyền thư mục và khởi động lại service, không cần chạy lệnh. App hỗ trợ giao diện sáng và tối tông xanh dương: chọn tại **Cấu hình kết nối → Giao diện Desktop → Chủ đề màu**, áp dụng ngay và ghi nhớ riêng cho tài khoản hiện tại; bản 0.2.4 tổ chức lại code cho dễ đọc, dễ debug; chặn tạo trùng request `new` theo `resModel + resId + PartnerId` trong storage, vẫn cho tạo mới khi ca cũ đã `done`; nhận request từ web trên cùng máy qua `http://127.0.0.1:17890`, cố định tenant từ request đầu tiên, lưu ca trong JSON, nhận/chọn DICOM và gửi multipart lên SaaS khi bấm Done. Ba màn hình: quản lý request, thực hiện dịch vụ (có preview frame đầu tiên), cấu hình kết nối. [Hướng dẫn và hợp đồng web → local → SaaS](docs/LOCALHOST-WEB-SAAS.md). Bộ nhận DICOM/lưu ảnh vẫn hoạt động khi không có Internet; không tự chuyển JPEG/PNG.
+Bản **0.0.5** đặt tên file upload theo dạng **`TênFileBase_GuidID.dcm`**, ví dụ `CT_small_8d21e84c-d668-4e29-996c-36cc9676bb84.dcm`. File chọn mới giữ tên gốc để làm base; GUID là ID ảnh đã lưu trong ca, ổn định qua restart và các lần gửi lại được xác nhận. File trong storage vẫn giữ tên UID.
+
+Thao tác chọn ảnh dùng một nút **Chọn file**, hỗ trợ chọn nhiều file DICOM cùng lúc bằng Ctrl/Shift.
+
+Từ 0.0.2, app tự nén DICOM **JPEG 2000 Lossless** trước upload SaaS, đối chiếu pixel từng frame sau giải nén và giữ nguyên file gốc. Chỉ dùng bản nén khi nhỏ hơn; ảnh quá nhỏ hoặc kết quả không khớp được gửi nguyên bản. Xem [quy tắc nén và giới hạn](docs/LOCALHOST-WEB-SAAS.md#nén-dicom-trước-upload).
+
+**Lưu và áp dụng tự động**: chọn thư mục ảnh, bấm Lưu cấu hình, xác thực quản trị nếu được yêu cầu; app tự cấp quyền thư mục và khởi động lại service, không cần chạy lệnh. App hỗ trợ giao diện sáng và tối tông xanh dương: chọn tại **Cấu hình kết nối → Giao diện Desktop → Chủ đề màu**, áp dụng ngay và ghi nhớ riêng cho tài khoản hiện tại; bản 0.2.4 tổ chức lại code cho dễ đọc, dễ debug; chặn tạo trùng request `new` theo `resModel + resId + PartnerId` trong storage, vẫn cho tạo mới khi ca cũ đã `done`; nhận request từ web trên cùng máy qua `http://127.0.0.1:17890`, cố định tenant từ request đầu tiên, lưu ca trong JSON, nhận/chọn DICOM và gửi multipart lên SaaS khi bấm Done. Ba màn hình: quản lý request, thực hiện dịch vụ (có preview frame đầu tiên), cấu hình kết nối. [Hướng dẫn và hợp đồng web → local → SaaS](docs/LOCALHOST-WEB-SAAS.md). Bộ nhận DICOM/lưu ảnh vẫn hoạt động khi không có Internet; không tự chuyển JPEG/PNG.
 
 ## Kiến trúc
 
@@ -41,7 +47,7 @@ src/
 ## Yêu cầu và môi trường phát triển
 
 - .NET SDK **8.0.422** (pin trong `global.json`), C# 12, tất cả project `net8.0`.
-- fo-dicom **5.2.6**, EF Core SQLite **8.0.22**, Avalonia **11.3.7**, xUnit. Phiên bản quản lý tập trung trong `Directory.Packages.props`.
+- fo-dicom **5.2.6**, fo-dicom.Codecs **5.16.7**, EF Core SQLite **8.0.22**, Avalonia **11.3.7**, xUnit. Phiên bản quản lý tập trung trong `Directory.Packages.props`.
 - Dependency vá được pin riêng: SQLitePCLRaw.bundle_e_sqlite3 **2.1.14**, Tmds.DBus.Protocol **0.21.3**.
 - Windows x64 hoặc Linux x64. UI Linux cần phiên desktop X11/Wayland, các thư viện đồ họa/font của Avalonia (X11, Fontconfig, libICE/libSM, libSkiaSharp prerequisites).
 - NuGet/Internet chỉ cần lúc restore/build/publish, không cần để nhận ảnh lúc chạy.
@@ -151,7 +157,7 @@ Một Host sở hữu một data directory và storage root; không chạy hai i
 
 1. Cài/chạy Host trước. Mở Desktop bằng operator đã được cấp quyền.
 2. **Quản lý request**: request từ web tự cập nhật, tìm khách/đối tượng/dịch vụ, lọc trạng thái, bấm tên xem chi tiết, Thực hiện hoặc xóa có xác nhận.
-3. **Thực hiện dịch vụ**: bật nhận DICOM cho một ca, hoặc chọn file/thư mục; xem danh sách ảnh và preview frame đầu tiên, đối chiếu PatientName/PatientID/Study, bỏ ảnh không dùng và bấm Done để upload SaaS.
+3. **Thực hiện dịch vụ**: bật nhận DICOM cho một ca, hoặc bấm **Chọn file** để chọn một hay nhiều file DICOM bằng Ctrl/Shift; xem danh sách ảnh và preview frame đầu tiên, đối chiếu PatientName/PatientID/Study, bỏ ảnh không dùng và bấm Done để upload SaaS.
 4. **Cấu hình kết nối**: trạng thái receiver, AE/IP/port/storage/allowlists, dung lượng/kết nối tối đa và API localhost/SaaS. Bấm Lưu cấu hình, xác thực quản trị nếu được yêu cầu; app tự restart service và kết nối lại; Làm mới sẽ nạp lại các trường cấu hình từ Host.
 5. Tenant từ request đầu tiên được giữ cố định qua restart; app không cần login riêng. [Contract, mẫu fetch và các trạng thái lỗi upload](docs/LOCALHOST-WEB-SAAS.md).
 6. Trên Windows, bấm X đưa UI xuống system tray; menu Exit desktop thoát giao diện. Đóng UI không dừng Host hoặc API localhost.
@@ -161,7 +167,7 @@ Web và Desktop đều gọi HTTP tại `127.0.0.1:17890`; không có Unix socke
 
 ## Cài Windows
 
-Setup Windows 0.0.1 tự cài SCU vào `%SystemDrive%\DicomSimulator` (thường `C:\DicomSimulator`). Desktop không mở terminal; bấm X ẩn xuống tray, menu Open mở lại và Exit desktop thoát giao diện. Trước nâng cấp, chọn Exit desktop thay vì chỉ bấm X. Chi tiết kiểm thử: [Windows](docs/HUONG-DAN-WINDOWS.md).
+Setup Windows 0.0.5 tự cài SCU vào `%SystemDrive%\DicomSimulator` (thường `C:\DicomSimulator`). Desktop không mở terminal; bấm X ẩn xuống tray, menu Open mở lại và Exit desktop thoát giao diện. Trước nâng cấp, chọn Exit desktop thay vì chỉ bấm X. Chi tiết kiểm thử: [Windows](docs/HUONG-DAN-WINDOWS.md).
 
 
 PowerShell tại root repository:

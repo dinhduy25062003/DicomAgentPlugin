@@ -9,9 +9,12 @@ namespace DicomAgent.Infrastructure.Management;
 
 public sealed class CaptureFileImporter(DicomOptions active, InstanceStore storage, ICaptureRequestService captures) : ICaptureFileImporter
 {
-    public async Task ImportAsync(Guid id, Stream source, long length, CancellationToken ct)
+    public async Task ImportAsync(Guid id, Stream source, long length, CancellationToken ct, string? fileName = null)
     {
         if (length <= 0 || length > active.MaxInstanceBytes) throw new ArgumentException("File is empty or exceeds the configured maximum instance size.");
+        var originalName = fileName is null ? null : Path.GetFileName(fileName.Replace('\\', '/'));
+        if (originalName is not null && (string.IsNullOrWhiteSpace(originalName) || originalName is "." or ".." || originalName.Any(char.IsControl)))
+            throw new ArgumentException("Invalid DICOM file name.");
         var snapshot = await captures.SnapshotAsync(ct);
         if (!snapshot.Requests.Any(x => x.Id == id && x.Status == "new"))
             throw new CaptureConflictException("Choose a new request before importing DICOM files.");
@@ -31,7 +34,10 @@ public sealed class CaptureFileImporter(DicomOptions active, InstanceStore stora
             }
             var file = await DicomFile.OpenAsync(path, FileReadOption.ReadAll);
             var result = await storage.SaveAsync(file, ct, associateCapture: false);
-            await captures.AttachAsync(id, DicomCaptureImageReader.Describe(file, result.Path), false, ct);
+            var description = DicomCaptureImageReader.Describe(file, result.Path);
+            if (originalName is not null)
+                description = description with { FileName = originalName };
+            await captures.AttachAsync(id, description, false, ct);
         }
         finally { if (File.Exists(path)) File.Delete(path); }
     }

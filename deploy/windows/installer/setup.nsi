@@ -4,7 +4,7 @@ Unicode true
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !ifndef VERSION
-!define VERSION "0.0.1"
+!define VERSION "0.0.5"
 !endif
 !ifndef ROOT
 !error "ROOT must be the absolute repository path"
@@ -65,6 +65,17 @@ FunctionEnd
 
 Section "DICOM Agent"
   InitPluginsDir
+  SetOutPath "$PLUGINSDIR"
+  File "${ROOT}/publish/windows/prerequisites/VC_redist.x64.exe"
+  ExecWait '"$PLUGINSDIR\VC_redist.x64.exe" /install /quiet /norestart' $0
+  ${If} $0 == 3010
+    SetRebootFlag true
+  ${ElseIf} $0 != 0
+  ${AndIf} $0 != 1638
+    MessageBox MB_ICONSTOP "Visual C++ runtime installation failed (code $0). DICOM Agent has not been updated."
+    SetErrorLevel 1
+    Abort
+  ${EndIf}
   SetOutPath "$PLUGINSDIR\payload\host"
   File /r /x *.pdb "${ROOT}/publish/windows/host/*"
   SetOutPath "$PLUGINSDIR\payload\desktop"

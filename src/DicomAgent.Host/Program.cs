@@ -40,4 +40,6 @@ builder.Services.AddHostedService<CaptureUploadWorker>();
 builder.Services.AddHostedService<LocalApiServer>();
 builder.Services.AddHostedService<DicomReceiverWorker>();
 
-await builder.Build().RunAsync();
+var host = builder.Build();
+FellowOakDicom.DicomSetupBuilder.UseServiceProvider(host.Services);
+await host.RunAsync();

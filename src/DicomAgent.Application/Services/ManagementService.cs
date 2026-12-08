@@ -36,8 +36,9 @@ public sealed class ManagementService(ICaptureRequestService captures, IAgentAdm
         }
         return response;
     }
-    public async Task<ManagementResponse> ImportAsync(Guid id, Stream source, long length, CancellationToken ct)
+    public async Task<ManagementResponse> ImportAsync(Guid id, Stream source, long length, CancellationToken ct, string? fileName = null)
     {
-        await importer.ImportAsync(id, source, length, ct); return new(true);
+        await importer.ImportAsync(id, source, length, ct, fileName);
+        return new(true);
     }
 }
